@@ -14,7 +14,7 @@ from sqlalchemy.orm import joinedload
 from datetime import datetime 
 
 app = Flask(__name__)
-app.config['SECRET_KEY'] = 'something-static-and-secure'
+app.config['SECRET_KEY'] = 'your_secret_key'
 app.config['SQLALCHEMY_DATABASE_URI'] = 'mysql+pymysql://root:your_password@localhost/pgmate'
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 
