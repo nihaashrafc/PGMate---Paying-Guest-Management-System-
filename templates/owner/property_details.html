@@ -1,0 +1,280 @@
+{% extends "base.html" %}
+{% block title %}{{ property.name }} - Details{% endblock %}
+{% block content %}
+<style>
+  body {
+    position: relative;
+    background: url("{{ url_for('static', filename='IMG_5215.jpg') }}") no-repeat center center fixed;
+    background-size: cover;
+    color: #fff;
+    overflow-y: auto; /* ✅ allows scroll and proper rendering */
+    overflow-x: hidden;
+    min-height: 100vh;
+  }
+
+  /* Add a warm translucent blur overlay over the entire screen */
+  body::before {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(35, 25, 20, 0.55);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    z-index: -1;
+    
+  }
+
+  .property-container {
+    max-width: 1200px;
+    margin: 60px auto;
+  }
+  .property-header {
+    text-align: center;
+    margin-bottom: 30px;
+  }
+  .property-header h2 {
+    font-weight: 700;
+    color: #fff;
+  }
+  .property-header p {
+    font-size: 1.1rem;
+    color: #2d2828ff;
+  }
+  .info-section {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 25px;
+  }
+  .card {
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 15px;
+    padding: 25px;
+  }
+  .card h5 {
+    color: #fff;
+    margin-bottom: 15px;
+    font-weight: 600;
+  }
+  .owner-card p,
+  .details-card p {
+    margin-bottom: 6px;
+  }
+  .rooms-section {
+    margin-top: 30px;
+  }
+  .room-card {
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 10px;
+    padding: 15px;
+    margin-bottom: 12px;
+  }
+  /*.btn-back {
+    background: #444;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 20px;
+    margin-top: 25px;
+  }
+  .btn-back:hover {
+    background: #666;
+  }*/
+  /* Force white text for most elements inside cards and headers */
+.card, .card p, .card span, .property-header p, .room-card p:not(.text-primary):not(.text-success):not(.text-light), .rooms-header h5, .owner-card p {
+    color: #fff !important;
+}
+
+/* Headings inside cards and headers */
+.property-header h2, .card h5, .rooms-header h5, .room-card h6 {
+    color: #fff !important;
+}
+
+/* Badges text except info/primary/success ones (used for rates) */
+.badge:not(.bg-info):not(.bg-success):not(.text-dark) {
+    color: #fff !important;
+}
+
+/* Links inside cards/buttons */
+.card a, .btn {
+    color: #fff !important;
+}
+
+/* Override specific black text in property-header */
+.property-header p {
+    color: #fff !important;
+}
+.btn-upload {
+    background: linear-gradient(135deg, #4c2e1dff, #a26c4f);
+    color: white !important;
+    border: none !important;
+}
+
+.btn-upload:hover {
+    background: linear-gradient(135deg, #4c2e1dff, #a26c4f); !important;
+    color: white !important;
+}
+
+
+
+</style>
+
+<div class="container property-container">
+  <div class="property-header">
+    <h2>{{ property.name }}</h2>
+    <p><i class="bi bi-geo-alt"></i> {{ property.address }}, {{ property.city }}, {{ property.state }} - {{ property.pincode }}</p>
+  </div>
+</div>
+
+
+  <div class="info-section">
+    <!-- Left Column -->
+    <div>
+      <div class="card details-card mb-4">
+        <h5>Description</h5>
+        <p>{{ property.description or "No description provided." }}</p>
+      </div>
+
+      <div class="card mb-4">
+        <h5>Amenities</h5>
+        {% if property.amenities %}
+          <ul>
+            {% for amenity in property.amenities.split(',') %}
+            <li>{{ amenity.strip() }}</li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p>No amenities listed.</p>
+        {% endif %}
+      </div>
+      <div class="available-rooms-container mt-5">
+  <div class="rooms-header d-flex justify-content-between align-items-center">
+    <h5><i class="bi bi-door-open-fill me-2"></i> Available Rooms</h5>
+    <a href="{{ url_for('add_room_to_property', property_id=property.id) }}" class="btn btn-primary add-room-btn">
+      <i class="bi bi-plus-lg"></i> Add Room
+    </a>
+  </div>
+
+  {% if rooms %}
+    {% for room in rooms %}
+    <div class="room-card mt-3 p-4">
+      <div class="d-flex justify-content-between align-items-center flex-wrap">
+        <div>
+          <h6 class="mb-2 fw-bold text-white">Room {{ room.room_no }}</h6>
+          <span class="badge bg-secondary me-2">{{ room.type.upper() }}</span>
+          <span class="badge bg-info text-dark">CAPACITY: {{ room.capacity or 1 }}</span>
+          
+          <p class="text-light mt-2 mb-1">
+                    Status:
+                    {% if room.occupancy == 'available' %}
+                      <span class="text-success fw-bold">Available</span>
+                    {% else %}
+                      <span class="text-danger fw-bold">Full</span>
+                    {% endif %}
+                  </p>
+                  <p class="text-light small mb-1">
+                    Available Slots: {{ room.available_slots }}
+                  </p>
+
+
+          {% if room.attached_bathroom %}
+            <p class="text-success small mb-1">✔ Attached Bathroom</p>
+          {% endif %}
+          {% if room.balcony %}
+            <p class="text-success small mb-1">✔ Balcony</p>
+          {% endif %}
+        </div>
+
+        <div class="text-end">
+          <p class="text-primary fw-bold mb-1">₹{{ room.daily_rate }}/day</p>
+          <p class="text-success fw-bold mb-1">₹{{ room.monthly_rate }}/month</p>
+          <p class="text-light small">Security: ₹{{ room.security_deposit }}</p>
+        </div>
+
+        <a href="{{ url_for('owner_edit_room', room_id=room.id) }}" class="btn btn-warning edit-room-btn mt-3 mt-md-0">
+          <i class="bi bi-pencil-square me-1"></i> Edit Room
+        </a>
+      </div>
+    </div>
+    {% endfor %}
+  {% else %}
+    <p class="text-center text-light mt-3">No rooms added yet.</p>
+  {% endif %}
+</div>
+
+      
+    </div>
+
+    <!-- Right Column -->
+    <div>
+      <!-- Edit Property Button -->
+      <div class="mb-3 text-start">
+        <a href="{{ url_for('owner_edit_property', property_id=property.id) }}" 
+           class="btn btn-warning btn-sm">
+          <i class="bi bi-pencil-square me-1"></i> Edit Property
+        </a>
+      </div>
+      <div class="card owner-card mb-4">
+        <h5>Property Owner</h5>
+        <p><strong>Name:</strong> {{ current_user.name }}</p>
+        <p><strong>Email:</strong> {{ current_user.email }}</p>
+        <span class="badge bg-success">Verified Owner</span>
+      </div>
+
+      <div class="card">
+        <h5>Location</h5>
+        <iframe 
+          width="100%" 
+          height="200" 
+          style="border-radius: 10px; border: none;"
+          src="https://www.google.com/maps?q={{ property.city }}&output=embed">
+        </iframe>
+      </div>
+      <!-- Property Image Upload Section -->
+      <div class="card mt-4 text-center">
+        <h5 class="mb-3">Property Image</h5>
+
+        {% if property.image %}
+          <img src="{{ url_for('static', filename='uploads/' + property.image) }}" 
+               alt="Property Image" 
+               style="width: 100%; max-width: 300px; height: auto; border-radius: 12px; margin-bottom: 15px;">
+        {% else %}
+          <div style="width: 100%; max-width: 300px; height: 200px; 
+                      border-radius: 12px; background: rgba(255,255,255,0.2); 
+                      display:flex; align-items:center; justify-content:center; 
+                      color:#fff; font-size:1rem; margin: 0 auto 15px auto;">
+            No Image Uploaded
+          </div>
+        {% endif %}
+
+        <!-- Upload form -->
+        <form action="{{ url_for('owner_upload_property_image', property_id=property.id) }}" 
+              method="POST" enctype="multipart/form-data" 
+              class="d-flex flex-column align-items-center">
+
+         <input type="file" name="property_image" accept="image/*" 
+                id="propertyImageInput" style="display: none;" required>
+
+         <div>
+           <button type="button" class="btn btn-sm btn-primary me-2" 
+                   onclick="document.getElementById('propertyImageInput').click();">
+             📸 Choose Image
+           </button>
+           <button type="submit" class="btn btn-sm btn-upload ">Upload</button>
+         </div>
+        </form>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="text-center">
+    <a href="{{ url_for('owner_dashboard') }}" class="btn btn-back">← Back to Dashboard</a>
+  </div>
+</div>
+{% endblock %}
+

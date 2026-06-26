@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+{% block title %}Booking Details{% endblock %}
+{% block content %}
+
+<style>
+  body {
+    background: url("{{ url_for('static', filename='IMG_5215.jpg') }}") no-repeat center center fixed;
+    background-size: cover;
+    color: #fff;
+  }
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background: rgba(35, 25, 20, 0.55);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    z-index: -1;
+  }
+
+  .booking-details-container {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 30px;
+    max-width: 1200px;
+    margin: 80px auto;
+  }
+
+  .card {
+    background: rgba(255, 255, 255, 0.15);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 15px;
+    padding: 25px;
+    color: #fff;
+  }
+
+  h4 {
+    border-bottom: 1px solid rgba(255,255,255,0.3);
+    padding-bottom: 10px;
+    margin-bottom: 20px;
+  }
+
+  .info-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+  }
+
+  .info-box {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+    padding: 15px;
+  }
+
+  .info-box p {
+    margin: 6px 0;
+  }
+
+  .owner-card {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+  }
+
+  .btn-group {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 20px;
+  }
+
+  .btn {
+    border: none;
+    border-radius: 8px;
+    padding: 10px 20px;
+    color: #fff;
+    cursor: pointer;
+    transition: 0.3s ease;
+  }
+
+  .btn-back {
+    background: rgba(255, 255, 255, 0.25);
+  }
+
+  .btn-back:hover {
+    background: rgba(255, 255, 255, 0.4);
+  }
+
+  .btn-print {
+    background: linear-gradient(135deg, #4c2e1dff, #a26c4f);
+  }
+
+  .btn-cancel {
+    background: rgba(200, 70, 60, 0.6);
+  }
+
+  @media (max-width: 992px) {
+    .booking-details-container {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<div class="booking-details-container">
+  <!-- LEFT: Booking Details -->
+  <div class="card">
+    <h4><i class="bi bi-journal-text me-2"></i>Booking Details</h4>
+
+    <div class="info-grid">
+      <!-- Property Information -->
+      <div class="info-box">
+        <h5>Property Information</h5>
+        <p><strong>Name:</strong> {{ property.name }}</p>
+        <p><strong>Location:</strong> {{ property.city }}, {{ property.state }}</p>
+        <p><strong>Address:</strong> {{ property.address }}</p>
+      </div>
+
+      <!-- Room Information -->
+      <div class="info-box">
+        <h5>Room Information</h5>
+        <p><strong>Room No:</strong> {{ room.room_no }}</p>
+        <p><strong>Room Type:</strong> {{ room.type }}</p>
+        <p><strong>Capacity:</strong> {{ room.capacity }}</p>
+      </div>
+
+      <!-- Booking Information -->
+      <div class="info-box">
+        <h5>Booking Information</h5>
+        <p><strong>Check-In:</strong> {{ booking.check_in or 'N/A' }}</p>
+        <p><strong>Check-Out:</strong> {{ booking.check_out or 'N/A' }}</p>
+        <p><strong>Booking Type:</strong> {{ booking.booking_type or 'N/A' }}</p>
+        <p><strong>Guests:</strong> {{ booking.guests or 'N/A' }}</p>
+      </div>
+
+      <!-- Status & Dates -->
+      <div class="info-box">
+        <h5>Status & Dates</h5>
+        <p><strong>Status:</strong> {{ booking.status|capitalize }}</p>
+        <p><strong>Booking Date:</strong> {{ booking.date.strftime('%Y-%m-%d') }}</p>
+        <p><strong>Last Updated:</strong> {{ booking.updated_at.strftime('%Y-%m-%d') if booking.updated_at else 'N/A' }}</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT: Owner Info -->
+  <div class="card owner-card">
+    <h4><i class="bi bi-person-badge me-2"></i>Property Owner</h4>
+    <p><strong>Name:</strong> {{ owner.name }}</p>
+    <p><strong>Email:</strong> {{ owner.email }}</p>
+
+    <hr>
+    <h5>Special Requests</h5>
+    <p>{{ booking.special_requests or 'No special requests' }}</p>
+
+    <div class="btn-group">
+      <a href="{{ url_for('property_detail', property_id=property.id) }}" class="btn btn-back">Back</a>
+      <button class="btn btn-print" onclick="window.print()">Print Receipt</button>
+      <!-- Cancel Booking Form -->
+      <form method="POST" action="{{ url_for('cancel_booking', booking_id=booking.id) }}" onsubmit="return confirm('Are you sure you want to cancel this booking?');">
+          <button type="submit" class="btn btn-cancel">Cancel Booking</button>
+      </form>
+
+      
+    </div>
+  </div>
+  
+</div>
+ 
+{% endblock %}
+

@@ -1,0 +1,415 @@
+{% extends "base.html" %}
+{% block title %}{{ property.name }} Details{% endblock %}
+
+{% block content %}
+<style>
+  body {
+    position: relative;
+    background: url("{{ url_for('static', filename='IMG_5215.jpg') }}") no-repeat center center fixed;
+    background-size: cover;
+    color: #fff;
+    overflow-y: auto;
+    overflow-x: hidden;
+    min-height: 100vh;
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background:  rgba(35, 25, 20, 0.55);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    z-index: -1;
+  }
+
+  .dashboard-container {
+    position: relative;
+    z-index: 1;
+    margin-top: 70px;
+    max-width: 1250px;
+    
+    color: #f0f0f0 !important;  /* light text color for all text inside */
+  }
+
+  .property-wrapper {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 30px;
+  }
+  
+
+
+
+  .card {
+    background: rgba(255, 255, 255, 0.18);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 15px;
+    padding: 20px;
+    margin-bottom: 20px;
+  }
+  
+
+  .property-image {
+    width: 100%;
+    border-radius: 15px;
+    height: 450px;
+    object-fit: cover;
+    margin-bottom: 20px;
+  }
+
+  .section-title {
+    font-weight: 700;
+    margin-top: 0;
+    margin-bottom: 12px;
+    border-bottom: 1px solid rgba(255,255,255,0.2);
+    padding-bottom: 6px;
+  }
+
+  .room-card {
+    background: rgba(255, 255, 255, 0.15);
+    border-radius: 12px;
+    padding: 15px;
+    margin-bottom: 15px;
+  }
+
+  .btn-book {
+    background: linear-gradient(90deg, #6a5acd, #8360c3);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 18px;
+    font-weight: 600;
+    transition: 0.3s;
+  }
+
+  .btn-book:hover {
+    background: linear-gradient(90deg, #8360c3, #6a5acd);
+    transform: translateY(-2px);
+  }
+
+.btn-back-properties {
+  background: linear-gradient(135deg, #4c2e1dff, #a26c4f);;
+  color: #fff !important;
+  border: none;
+  border-radius: 8px;
+  padding: 10px 20px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+  display: inline-block;
+}
+
+.btn-back-properties:hover {
+  opacity: 0.9;
+  transform: scale(1.03);
+}
+
+
+
+  .owner-info p {
+    margin-bottom: 8px;
+    font-size: 15px;
+  }
+
+  @media (max-width: 992px) {
+    .property-wrapper {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<div class="container dashboard-container">
+
+  <!-- PROPERTY NAME AND LOCATION AT TOP -->
+  
+    <h2>{{ property.name }}</h2>
+    <p><i class="bi bi-geo-alt"></i> {{ property.address }}, {{ property.city }}, {{ property.state }} - {{ property.pincode }}</p>
+     
+    <!-- PROPERTY IMAGE -->
+      <div class="card">
+        {% if property.image %}
+          <img src="{{ url_for('static', filename='uploads/' + property.image) }}" class="property-image" alt="{{ property.name }}">
+        {% endif %}
+      </div>
+
+  <div class="property-wrapper">
+    
+
+    <!-- LEFT SIDE -->
+    <div>
+
+      
+
+      <!-- DESCRIPTION -->
+      <div class="card">
+        <h5 class="section-title">Description</h5>
+        <p>{{ property.description }}</p>
+      </div>
+
+      <!-- AMENITIES -->
+      <div class="card">
+        <h5 class="section-title"><i class="bi bi-stars me-2"></i> Amenities</h5>
+        {% if property.amenities %}
+          <ul>
+            {% for amenity in property.amenities.split(',') %}
+              <li>{{ amenity.strip() }}</li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p>No amenities listed.</p>
+        {% endif %}
+      </div>
+
+      <!-- AVAILABLE ROOMS -->
+      <div class="card available-rooms">
+        <h5 class="section-title"><i class="bi bi-door-open-fill me-2"></i> Available Rooms</h5>
+        {% if rooms %}
+          {% for room in rooms %}
+            <div class="room-card">
+              <div class="d-flex justify-content-between align-items-center flex-wrap">
+                <div>
+                  <h6 class="mb-2 fw-bold text-white">Room {{ room.room_no }}</h6>
+                  <span class="badge bg-secondary me-2">{{ room.type.upper() }}</span>
+                  <span class="badge bg-info text-dark">CAPACITY: {{ room.capacity or 1 }}</span>
+                  <p class="text-light mt-2 mb-1">
+                    Status:
+                    {% if room.occupancy == 'available' %}
+                      <span class="text-success fw-bold">Available</span>
+                    {% else %}
+                      <span class="text-danger fw-bold">Full</span>
+                    {% endif %}
+                  </p>
+                  <p class="text-light small mb-1">
+                    Available Slots: {{ room.available_slots }}
+                  </p>
+
+                  {% if room.attached_bathroom %}
+                    <p class="text-success small mb-1">✔ Attached Bathroom</p>
+                  {% endif %}
+                  {% if room.balcony %}
+                    <p class="text-success small mb-1">✔ Balcony</p>
+                  {% endif %}
+                </div>
+                <div class="text-end">
+                  <p class="text-primary fw-bold mb-1">₹{{ room.daily_rate }}/day</p>
+                  <p class="text-success fw-bold mb-1">₹{{ room.monthly_rate }}/month</p>
+                  {% if room.security_deposit %}
+                    <p class="text-light small">Security: ₹{{ room.security_deposit }}</p>
+                  {% endif %}
+                </div>
+                <div class="mt-3 w-100 text-end">
+                  {% if room.occupancy == 'available' %}
+                    {% if current_user.is_authenticated %}
+                      <a href="{{ url_for('book_room', room_id=room.id) }}" class="btn btn-primary px-4">
+                        <i class="bi bi-calendar-check me-1"></i> Book Now
+                      </a>
+                    {% else %}
+                      <a href="{{ url_for('login') }}" class="btn btn-outline-light px-4">
+                        <i class="bi bi-box-arrow-in-right me-1"></i> Login to Book
+                      </a>
+                    {% endif %}
+                  {% else %}
+                    <button class="btn btn-secondary px-4" disabled>Fully Booked</button>
+                  {% endif %}
+                </div>
+              </div>
+            </div>
+          {% endfor %}
+        {% else %}
+          <p class="text-center text-light mt-3">No rooms available currently.</p>
+        {% endif %}
+      </div>
+
+    </div>
+
+    <!-- RIGHT SIDE -->
+    <div>
+
+      <!-- OWNER DETAILS -->
+      <div class="card owner-info">
+        <h5 class="section-title">Property Owner</h5>
+        {% if owner %}
+          <p><strong>Name:</strong> {{ owner.name }}</p>
+          <p><strong>Email:</strong> {{ owner.email }}</p>
+        {% else %}
+          <p>Not available.</p>
+        {% endif %}
+      </div>
+
+      <!-- LOCATION -->
+      <div class="card">
+        <h5 class="section-title">Location</h5>
+        <div id="map" style="height: 200px;"></div>
+      </div>
+
+      <!-- Leaflet JS & CSS -->
+      <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+      <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+      <script>
+        var map = L.map('map').setView([{{ property.lat }}, {{ property.lng }}], 13);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+        }).addTo(map);
+        L.marker([{{ property.lat }}, {{ property.lng }}]).addTo(map)
+            .bindPopup('{{ property.name }}')
+            .openPopup();
+      </script>
+
+      <!-- REVIEWS -->
+<div class="card mt-3" id="reviews-section" style="backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);">
+  <h5 class="section-title">Reviews</h5>
+
+  <!-- Review Form for Registered Tenants -->
+  {% if current_user.is_authenticated and current_user.role == 'tenant' %}
+  <form method="POST" action="{{ url_for('submit_review', property_id=property.id) }}" class="mb-3">
+    <div class="mb-2">
+      <label class="form-label d-block">Rating:</label>
+      <div class="star-rating mb-2" id="rating-stars">
+        {% for i in range(1,6) %}
+          <i class="fa fa-star" data-value="{{ i }}"></i>
+        {% endfor %}
+      </div>
+      <!-- show selected rating number -->
+      <span id="selected-rating" class="fw-bold text-warning" style="font-size: 1.1rem;"></span>
+      <input type="hidden" name="rating" id="rating-value">
+    </div>
+
+    <div class="mb-2">
+      <textarea name="comment" class="form-control" 
+          placeholder="Write your review..." 
+          required
+          style="background: rgba(255,255,255,0.15); color: #000; resize: vertical;"></textarea>
+    </div>
+    <button class="btn-back-properties">Submit Review</button>
+  </form>
+  {% else %}
+  <p class="text-light">Login as tenant to submit a review.</p>
+  {% endif %}
+
+  <!-- Reviews Container -->
+  <div id="reviews-container" style="max-height: 300px; overflow-y: auto; padding-right: 5px;">
+    {% for review in property.reviews[:3] %}
+      <div class="mb-3 p-3 rounded" style="background: rgba(255,255,255,0.15);">
+        <strong>{{ review.tenant_name }}</strong>
+        <span class="text-warning">★ {{ review.rating }}</span>
+        <p>{{ review.comment }}</p>
+        <small class="text-light">{{ review.date.strftime('%d %b %Y') }}</small>
+      </div>
+    {% endfor %}
+  </div>
+
+  {% if property.reviews|length > 3 %}
+  <div class="text-center mt-2">
+    <button id="show-all-reviews" class="btn btn-outline-light">Show All Reviews</button>
+  </div>
+  {% endif %}
+
+  <style>
+    .star-rating {
+  display: inline-flex;
+  flex-direction: row-reverse; /* Rightmost star = 1 */
+  gap: 3px;
+  font-size: 1.2rem;
+  cursor: pointer;
+}
+
+.star-rating .fa-star {
+  color: #ccc;
+  transition: color 0.2s;
+}
+
+.star-rating .fa-star.active {
+  color: gold;
+}
+
+  </style>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const stars = document.querySelectorAll('#rating-stars .fa-star');
+  const ratingInput = document.getElementById('rating-value'); // hidden form input
+  const selectedRating = document.getElementById('selected-rating'); // optional
+
+  function paint(rating) {
+    stars.forEach(s => {
+      const v = parseInt(s.getAttribute('data-value'), 10);
+      s.classList.toggle('active', v <= rating);
+    });
+    if (selectedRating) selectedRating.textContent = rating ? ` ${rating} / 5` : '';
+  }
+
+  stars.forEach(star => {
+    const value = parseInt(star.getAttribute('data-value'), 10);
+
+    // click -> lock rating
+    star.addEventListener('click', () => {
+      ratingInput.value = value;
+      paint(value);
+    });
+
+    // hover -> temporary highlight up to hovered star
+    star.addEventListener('mouseover', () => {
+      paint(value);
+    });
+  });
+
+  // when mouse leaves the whole stars container, restore the saved rating
+  const starsContainer = document.getElementById('rating-stars');
+  starsContainer.addEventListener('mouseleave', () => {
+    const saved = parseInt(ratingInput.value, 10) || 0;
+    paint(saved);
+  });
+
+  // initialize (in case a rating was pre-set)
+  paint(parseInt(ratingInput.value, 10) || 0);
+});
+</script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const stars = document.querySelectorAll('#rating-stars .fa-star');
+  const ratingInput = document.getElementById('rating-value');
+  const ratingText = document.getElementById('selected-rating');
+
+  function setRating(rating) {
+    ratingInput.value = rating;
+    ratingText.textContent = `${rating} / 5`;
+    stars.forEach(star => {
+      const val = parseInt(star.getAttribute('data-value'), 10);
+      // Highlight stars with value <= rating
+      star.classList.toggle('active', val <= rating);
+    });
+  }
+
+  stars.forEach(star => {
+    star.addEventListener('click', () => {
+      const rating = parseInt(star.getAttribute('data-value'), 10);
+      setRating(rating);
+    });
+
+    star.addEventListener('mouseover', () => {
+      const rating = parseInt(star.getAttribute('data-value'), 10);
+      setRating(rating);
+    });
+  });
+
+  document.getElementById('rating-stars').addEventListener('mouseleave', () => {
+    const rating = parseInt(ratingInput.value, 10) || 0;
+    setRating(rating);
+  });
+});
+</script>
+
+
+  </div>
+
+  <div class="text-center">
+    <a href="{{ url_for('properties') }}" class="btn btn-backs">← Back to Properties</a>
+  </div>
+
+
+</div>
+{% endblock %}

@@ -1,0 +1,249 @@
+{% extends "base.html" %}
+{% block title %}Browse Properties{% endblock %}
+
+{% block content %}
+<style>
+  body {
+    position: relative;
+    background: url("{{ url_for('static', filename='IMG_5215.jpg') }}") no-repeat center center fixed;
+    background-size: cover;
+    color: #fff;
+    overflow-y: auto;
+    overflow-x: hidden;
+    min-height: 100vh;
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background:  rgba(35, 25, 20, 0.55);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    z-index: -1;
+  }
+
+  .dashboard-container {
+    position: relative;
+    z-index: 1;
+    margin-top: 70px;
+    max-width: 1400px; /* 🔹 Increased width for spacious layout */
+  }
+
+  /* 🔹 Filter Bar Styling */
+  .filter-bar {
+    background: rgba(255, 255, 255, 0.15);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 16px;
+    padding: 20px 30px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 15px;
+    margin-bottom: 40px;
+    backdrop-filter: blur(15px);
+  }
+
+  .filter-bar select,
+  .filter-bar input {
+    background: rgba(0, 0, 0, 0.4);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    color: #fff;
+    border-radius: 8px;
+    padding: 10px 15px;
+    min-width: 180px;
+    outline: none;
+  }
+
+  .filter-bar input::placeholder {
+    color: #ddd;
+  }
+
+  .filter-bar button {
+    background: linear-gradient(135deg, #4c2e1dff, #a26c4f);
+    border: none;
+    color: white;
+    font-weight: 600;
+    border-radius: 10px;
+    padding: 10px 25px;
+    cursor: pointer;
+    transition: 0.3s ease;
+  }
+
+  .filter-bar button:hover {
+    background: linear-gradient(135deg, #4c2e1dff, #a26c4f);
+    transform: translateY(-2px);
+  }
+
+  /* 🔹 Property Card Styling */
+  .property-card {
+    background: rgba(255, 255, 255, 0.22);
+    border: 1px solid rgba(255, 255, 255, 0.19);
+    border-radius: 20px;
+    backdrop-filter: blur(15px);
+    overflow: hidden;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+
+  .property-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 10px 30px rgba(255, 255, 255, 0.15);
+  }
+
+  .property-img {
+    width: 100%;
+    height: 230px;
+    object-fit: cover;
+  }
+
+  .property-content {
+    padding: 20px;
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .property-content h5 {
+    color: #fff;
+    margin-bottom: 10px;
+    font-weight: 700;
+    font-size: 1.2rem;
+  }
+
+  .property-content p {
+    color: #ddd;
+    font-size: 14px;
+    margin-bottom: 6px;
+  }
+
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  .tag {
+    background: rgba(255, 255, 255, 0.3);
+    color: #fff;
+    border-radius: 8px;
+    padding: 5px 12px;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.3px;
+  }
+
+  .price {
+    margin-top: 15px;
+    font-weight: 600;
+    font-size: 16px;
+    color: #ffeaa7;
+  }
+
+  .btn-view {
+    width: 100%;
+    background: linear-gradient(135deg, #4c2e1dff, #a26c4f);
+    border: none;
+    color: #fff;
+    border-radius: 10px;
+    padding: 10px;
+    margin-top: 15px;
+    font-weight: 600;
+    transition: 0.3s;
+  }
+
+  .btn-view:hover {
+    background: linear-gradient(135deg, #4c2e1dff, #a26c4f);
+    transform: translateY(-2px);
+  }
+
+  .properties-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); /* 🔹 Responsive big cards */
+    gap: 25px;
+  }
+</style>
+
+<div class="container dashboard-container">
+  <h2 class="text-center mb-4">Browse Properties</h2>
+
+  <!-- 🔍 Filter Bar -->
+  <form method="GET" action="{{ url_for('properties') }}" class="filter-bar">
+    <select name="location">
+      <option value="">Location</option>
+      {% for city in all_cities %}
+        <option value="{{ city }}" {% if request.args.get('location') == city %}selected{% endif %}>
+          {{ city }}
+        </option>
+      {% endfor %}
+    </select>
+
+    <select name="property_type">
+      <option value="">Property Type</option>
+      <option value="Paying Guest" {% if request.args.get('property_type') == 'Paying Guest' %}selected{% endif %}>Paying Guest</option>
+      <option value="Apartment" {% if request.args.get('property_type') == 'Apartment' %}selected{% endif %}>Apartment</option>
+      <option value="Co-living" {% if request.args.get('property_type') == 'Co-living' %}selected{% endif %}>Co-living</option>
+    </select>
+
+    <input type="number" name="min_price" placeholder="Min Price"
+           value="{{ request.args.get('min_price', '') }}">
+    <input type="number" name="max_price" placeholder="Max Price"
+           value="{{ request.args.get('max_price', '') }}">
+
+
+    <button type="submit">Filter</button>
+  </form>
+
+  <!-- 🏘 Property Listings -->
+  <div class="properties-grid">
+    {% if properties %}
+      {% for property in properties %}
+        <div class="property-card">
+          {% if property.image %}
+            <img src="{{ url_for('static', filename='uploads/' + property.image) }}" class="property-img" alt="{{ property.name }}">
+          {% else %}
+            <div style="background:#ccc; height:230px; display:flex; align-items:center; justify-content:center; color:#333;">
+              No Image
+            </div>
+          {% endif %}
+
+          <div class="property-content">
+            <div>
+              <h5>{{ property.name }}</h5>
+              <p><i class="bi bi-geo-alt"></i> {{ property.address or 'Location not specified' }}</p>
+              <p>{{ property.description[:90] }}...</p>
+
+              <!-- Facility Tags -->
+              <div class="tags">
+                {% if property.wifi %}<span class="tag">WiFi</span>{% endif %}
+                {% if property.meals %}<span class="tag">Meals</span>{% endif %}
+                {% if property.ac %}<span class="tag">AC</span>{% endif %}
+                {% if property.parking %}<span class="tag">Parking</span>{% endif %}
+              </div>
+
+              {% if property.starting_price %}
+                <p>Starting from ₹{{ "%.0f"|format(property.starting_price) }}/month</p>
+              {% else %}
+                <p>Starting from ₹—/month</p>
+              {% endif %}
+
+            </div>
+
+            <a href="{{ url_for('property_detail', property_id=property.id) }}" class="btn-view">View Rooms</a>
+
+          </div>
+        </div>
+      {% endfor %}
+    {% else %}
+      <p class="text-center text-light">No properties found.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

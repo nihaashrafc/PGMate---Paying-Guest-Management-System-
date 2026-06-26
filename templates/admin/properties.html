@@ -1,0 +1,169 @@
+{% extends "base.html" %}
+{% block title %}Admin Properties - PGMate{% endblock %}
+{% block body_class %}admin-bg{% endblock %}
+{% block content %}
+<style>
+    body {
+    position: relative;
+    background: url("{{ url_for('static', filename='IMG_5215.jpg') }}") no-repeat center center fixed;
+    background-size: cover;
+    color: #fff;
+    overflow-y: auto;
+    overflow-x: hidden;   
+    min-height: 100vh;
+  }
+
+  /* Warm translucent blur overlay */
+  body::before {
+    content: "";
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: linear-gradient(
+      rgba(180, 130, 90, 0.5),
+      rgba(100, 70, 45, 0.5)
+    );
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    z-index: -1;
+  }
+
+  .glass-card {
+    background: rgba(255, 255, 255, 0.18);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(15px);
+    border-radius: 16px;
+    padding: 25px;
+    box-shadow: 0 4px 25px rgba(255, 255, 255, 0.1);
+  }
+
+  .table th {
+        background: rgba(255, 255, 255, 0.25); /* slightly stronger white for header */
+        color: #222;
+        font-weight: 600;
+        border: none;
+        backdrop-filter: blur(8px);
+    }
+
+    .table td {
+        background: rgba(255, 255, 255, 0.15); /* translucent row background */
+        color: #222;
+        border: none;
+    }
+
+  .btn-outline-light {
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    color: #fff;
+    transition: all 0.3s ease;
+  }
+
+  .btn-outline-light:hover {
+    background: rgba(255, 255, 255, 0.2);
+  }
+
+  a {
+    text-decoration: none;
+  }
+
+    .btn-sm {
+        margin-right: 5px;
+    }
+</style>
+  
+<div class="container mt-5">
+    <h2 class="text-white mb-4">Properties & Rooms Management</h2>
+
+    <!-- Tabs -->
+    <ul class="nav nav-tabs mb-4">
+        <li class="nav-item">
+            <a class="nav-link active" data-bs-toggle="tab" href="#properties">Properties</a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link" data-bs-toggle="tab" href="#rooms">Rooms</a>
+        </li>
+    </ul>
+
+    <!-- Tab Content -->
+    <div class="tab-content">
+        <!-- Properties Tab -->
+        <div class="tab-pane fade show active" id="properties">
+            {% if properties %}
+                <div class="glass-card table-responsive">
+                    <table class="table table-hover table-bordered text-center align-middle">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Property Name</th>
+                                <th>City</th>
+                                <th>State</th>
+                                <th>Pincode</th>
+                                <th>Owner ID</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for property in properties %}
+                            <tr>
+                                <td>{{ property.id }}</td>
+                                <td>{{ property.name }}</td>
+                                <td>{{ property.city }}</td>
+                                <td>{{ property.state }}</td>
+                                <td>{{ property.pincode }}</td>
+                                <td>{{ property.owner_id }}</td>
+                                <td>
+                                    <form action="{{ url_for('admin_delete_property', property_id=property.id) }}" method="POST" style="display:inline;">
+                                        <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="text-light">No properties available yet.</p>
+            {% endif %}
+        </div>
+
+        <!-- Rooms Tab -->
+        <div class="tab-pane fade" id="rooms">
+            {% if rooms %}
+                <div class="glass-card table-responsive">
+                    <table class="table table-hover table-bordered text-center align-middle">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Property ID</th>
+                                <th>Room Number</th>
+                                <th>Type</th>
+                                <th>Price</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for room in rooms %}
+                            <tr>
+                                <td>{{ room.id }}</td>
+                                <td>{{ room.property_id }}</td>
+                                <td>{{ room.room_no }}</td>
+                                <td>{{ room.type }}</td>
+                                <td>₹{{ room.price }}</td>
+                                <td>{{ room.occupancy }}</td>
+                                <td>
+                                    <form action="{{ url_for('admin_delete_room', room_id=room.id) }}" method="POST" style="display:inline;">
+                                        <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="text-light">No rooms available yet.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

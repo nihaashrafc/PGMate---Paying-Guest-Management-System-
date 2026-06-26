@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+  body {
+    position: relative;
+    background: url("{{ url_for('static', filename='IMG_5215.jpg') }}") no-repeat center center fixed;
+    background-size: cover;
+    color: #fff;
+    overflow: hidden;
+  }
+
+  /* Warm translucent blur overlay like owner dashboard */
+  body::before {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(35, 25, 20, 0.55);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    z-index: -1;
+  }
+</style>
+
+<div class="d-flex justify-content-center align-items-center vh-100">
+  <div class="card shadow-lg p-4" style="width: 400px; border-radius: 15px; background:rgba(30, 40, 39, 0.75); color: white;">
+    <h3 class="text-center mb-4">
+      <span style="font-size: 24px;">
+        <i class="bi bi-person-fill"></i>
+      </span> Register
+    </h3>
+    
+    <form method="POST">
+      {{ form.hidden_tag() }}
+
+      <!-- Name -->
+      <div class="mb-3">
+        {{ form.name.label(class="form-label") }}
+        {{ form.name(class="form-control") }}
+      </div>
+
+      <!-- Email -->
+      <div class="mb-3">
+        {{ form.email.label(class="form-label") }}
+        {{ form.email(class="form-control") }}
+      </div>
+
+      <!-- Password -->
+      <div class="mb-3">
+        {{ form.password.label(class="form-label") }}
+        {{ form.password(class="form-control") }}
+      </div>
+
+      <!-- Confirm Password -->
+      <div class="mb-3">
+        {{ form.confirm_password.label(class="form-label") }}
+        {{ form.confirm_password(class="form-control") }}
+      </div>
+
+      <!-- Role: Tenant or Owner -->
+      <div class="mb-3">
+        {{ form.role.label(class="form-label") }}
+        {{ form.role(class="form-select") }}
+      </div>
+
+      <!-- Submit -->
+     <button type="submit" class="btn w-100" style="background: linear-gradient(135deg, #4c2e1dff, #a26c4f); color: white;">
+       Register
+      </button>
+    </form>
+
+    <p class="text-center mt-3">
+      Already have an account? <a href="{{ url_for('login') }}" style="color: #19617dff;">Login here</a>
+    </p>
+  </div>
+</div>
+{% endblock %}

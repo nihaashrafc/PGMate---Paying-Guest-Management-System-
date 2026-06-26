@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+{% block title %}My Bookings{% endblock %}
+
+{% block content %}
+<style>
+  body {
+    position: relative;
+    background: url("{{ url_for('static', filename='IMG_5215.jpg') }}") no-repeat center center fixed;
+    background-size: cover;
+    color: #fff;
+    overflow-y: auto;
+    overflow-x: hidden;
+    min-height: 100vh;
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(35, 25, 20, 0.55);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    z-index: -1;
+  }
+
+  h2 {
+    text-align: center;
+    margin-bottom: 30px;
+    font-weight: 700;
+    color: #fff;
+  }
+
+  .booking-item {
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-radius: 12px;
+    padding: 15px 20px;
+    margin-bottom: 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+
+  .booking-item:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+  }
+
+  .booking-info {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .badge {
+    display: inline-block;
+    padding: 0.35em 0.65em;
+    border-radius: 0.5em;
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+
+  .bg-success { background-color: #198754; color: white; }
+  .bg-warning { background-color: #ffc107; color: black; }
+  .bg-danger  { background-color: #dc3545; color: white; }
+  .bg-secondary { background-color: #6c757d; color: white; }
+
+  .cancel-btn {
+    background: linear-gradient(135deg, #4c2e1dff, #a26c4f);
+    color: white;
+    border: none;
+    padding: 6px 14px;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    transition: all 0.3s ease;
+  }
+
+  .cancel-btn:hover {
+    background: linear-gradient(135deg, #a26c4f, #4c2e1dff);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(162, 108, 79, 0.4);
+  }
+
+  .btn-back {
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255,255,255,0.3);
+    color: #fff;
+    padding: 8px 20px;
+    border-radius: 10px;
+    transition: all 0.3s ease;
+    margin-top: 20px;
+  }
+
+  .btn-back:hover {
+    background: rgba(255, 255, 255, 0.2);
+  }
+</style>
+
+<div class="container">
+  <h2>My Bookings</h2>
+
+  {% if bookings %}
+    <div class="list-group">
+      {% for booking in bookings %}
+        <div class="booking-item">
+          <div class="booking-info">
+            <strong>Room {{ booking.room.room_no }}</strong>
+            <small>{{ booking.date.strftime("%b %d, %Y") }}</small>
+          </div>
+          <div class="d-flex align-items-center gap-2">
+            {% if booking.status.lower() == 'confirmed' %}
+              <span class="badge bg-success">Confirmed</span>
+            {% elif booking.status.lower() == 'pending' %} 
+              <span class="badge bg-warning text-dark">Pending</span>
+            {% elif booking.status.lower() == 'rejected' %}
+              <span class="badge bg-danger">Rejected</span>
+            {% elif booking.status.lower() == 'cancelled' %}
+              <span class="badge bg-secondary">Cancelled</span>
+            {% else %}
+              <span class="badge bg-secondary">{{ booking.status }}</span>
+            {% endif %}
+
+            {% if booking.status.lower() not in ['cancelled', 'rejected'] %}
+              <form method="POST" action="{{ url_for('tenant_cancel_booking', booking_id=booking.id) }}" style="display:inline;">
+                <button type="submit" class="cancel-btn" onclick="return confirm('Are you sure you want to cancel this booking?');">
+                  Cancel
+                </button>
+              </form>
+            {% endif %}
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="text-white text-center">You have no bookings yet.</p>
+  {% endif %}
+</div>
+
+<div class="text-center">
+  <a href="{{ url_for('tenant_dashboard') }}" class="btn btn-back">← Back to Dashboard</a>
+</div>
+{% endblock %}

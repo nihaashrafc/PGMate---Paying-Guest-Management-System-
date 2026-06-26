@@ -1,0 +1,214 @@
+{% extends "base.html" %}
+{% block title %}Tenant Dashboard{% endblock %}
+
+{% block content %}
+<style>
+  body {
+    position: relative;
+    background: url("{{ url_for('static', filename='IMG_5215.jpg') }}") no-repeat center center fixed;
+    background-size: cover;
+    color: #fff;
+    overflow-x: hidden;
+    min-height: 100vh;
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background: rgba(35, 25, 20, 0.55);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    z-index: -1;
+  }
+
+  .dashboard-container {
+    margin-top: 100px;
+  }
+
+  .dashboard-title {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 10px;
+  }
+
+  .dashboard-subtitle {
+    font-size: 1.1rem;
+    color: rgba(255,255,255,0.8);
+    margin-bottom: 40px;
+  }
+
+  .card-glass {
+    background: rgba(255, 255, 255, 0.15);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-radius: 15px;
+    padding: 25px;
+    color: #fff;
+    box-shadow: 0 4px 30px rgba(0,0,0,0.2);
+  }
+
+  .card-header {
+    font-size: 1.2rem;
+    font-weight: 600;
+    margin-bottom: 15px;
+    border-bottom: 1px solid rgba(255,255,255,0.2);
+    padding-bottom: 8px;
+  }
+
+  .form-control {
+  background: rgba(0, 0, 0, 0.3);  /* darker translucent background */
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 8px;
+  color: #fff;  /* white text */
+  padding: 10px;
+}
+
+.form-control::placeholder {
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.form-control:focus {
+  background: rgba(0, 0, 0, 0.5);
+  outline: none;
+  box-shadow: 0 0 5px rgba(255,255,255,0.5);
+}
+
+
+  .form-control::placeholder {
+    color: rgba(255,255,255,0.7);
+  }
+
+  .btn-search {
+    background: linear-gradient(135deg, #4c2e1dff, #a26c4f);
+    border: none;
+    border-radius: 8px;
+    color: white;
+    width: 100%;
+    padding: 10px;
+    font-weight: 600;
+    transition: transform 0.2s ease, opacity 0.2s ease;
+  }
+  .btn-search:hover {
+  opacity: 0.9;
+  transform: scale(1.02);
+}
+
+  .booking-item {
+    background: rgba(255,255,255,0.15);
+    border-radius: 8px;
+    padding: 10px;
+    margin-bottom: 10px;
+  }
+
+  .status-confirmed {
+    background-color: #28a745;
+    color: white;
+    padding: 3px 8px;
+    border-radius: 8px;
+    font-size: 0.85rem;
+  }
+
+  .status-pending {
+    background-color: #ffc107;
+    color: #333;
+    padding: 3px 8px;
+    border-radius: 8px;
+    font-size: 0.85rem;
+  }
+
+  .btn-view {
+    background: rgba(255,255,255,0.25);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    width: 100%;
+    padding: 10px;
+    margin-top: 10px;
+  }
+
+  .btn-view:hover {
+    background: rgba(255,255,255,0.4);
+  }
+  .badge {
+  display: inline-block;
+  padding: 0.35em 0.65em;
+  border-radius: 0.5em;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.bg-success { background-color: #198754; color: white; }
+.bg-warning { background-color: #ffc107; color: black; }
+.bg-danger  { background-color: #dc3545; color: white; }
+.bg-secondary { background-color: #6c757d; color: white; }
+
+</style>
+
+<div class="container dashboard-container">
+  <div class="text-center">
+    <h2 class="dashboard-title"><i class="bi bi-speedometer2 me-2"></i>Dashboard</h2>
+    <p class="dashboard-subtitle">Welcome back, {{ current_user.name or 'Tenant' }}!</p>
+  </div>
+
+  <div class="row g-4">
+    <!-- Recent Bookings -->
+    <div class="col-md-6">
+      <div class="card-glass">
+        <div class="card-header"><i class="bi bi-clock-history me-2"></i>Recent Bookings</div>
+        
+        {% if recent_bookings %}
+          
+          {% for booking in recent_bookings %}
+          <div class="booking-item d-flex justify-content-between align-items-center">
+            <div>
+              <strong>Room {{ booking.room.room_no }}</strong><br>
+              <small>{{ booking.date.strftime("%b %d, %Y") }}</small>
+            </div>
+            <div>
+              {% if booking.status.lower() == 'confirmed' %}
+                <span class="badge bg-success">Confirmed</span>
+              {% elif booking.status.lower() == 'pending' %}
+                <span class="badge bg-warning text-dark">Pending</span>
+              {% elif booking.status.lower() == 'rejected' %}
+                <span class="badge bg-danger">Rejected</span>
+              {% elif booking.status.lower() == 'cancelled' %}
+                <span class="badge bg-secondary">Cancelled</span>
+              {% else %}
+                <span class="badge bg-secondary">{{ booking.status }}</span>
+              {% endif %}
+            </div>
+          </div>
+        {% endfor %}
+
+        {% else %}
+          <p class="text-light">No recent bookings found.</p>
+        {% endif %}
+
+       <a href="{{ url_for('tenant_bookings') }}" class="btn-view">View All Bookings</a>
+
+      </div>
+    </div>
+
+    <!-- Quick Search -->
+    <div class="col-md-6">
+      <div class="card-glass">
+        <div class="card-header"><i class="bi bi-search me-2"></i>Quick Search</div>
+            <form method="GET" action="{{ url_for('properties') }}">
+              <div class="mb-3">
+                <input type="text" name="location" class="form-control" placeholder="Search by location" value="{{ location }}">
+             </div>
+             <div class="mb-3">
+               <input type="text" name="property_type" class="form-control" placeholder="Property Type" value="{{ property_type }}">
+             </div>
+             <button type="submit" class="btn-search">Search Properties</button>
+           </form>
+          </div>
+
+
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,189 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+  body {
+    position: relative;
+    background: url("{{ url_for('static', filename='IMG_5215.jpg') }}") no-repeat center center fixed;
+    background-size: cover;
+    color: #fff;
+    overflow-y: auto; /* ✅ allows scroll and proper rendering */
+    overflow-x: hidden;
+    min-height: 100vh;
+  }
+
+  /* Add a warm translucent blur overlay over the entire screen */
+  body::before {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(35, 25, 20, 0.55);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    z-index: -1;
+  }
+
+  .dashboard-container {
+    position: relative;
+    z-index: 1; /* ensures dashboard content appears above blur */
+    margin-top: 60px;
+  }
+    
+  
+
+  /* Common glass style for stat + property cards */
+  .glass-card {
+    background: rgba(255, 255, 255, 0.22);
+    border: 1px solid rgba(255, 255, 255, 0.19);
+    backdrop-filter: blur(15px);
+    border-radius: 16px;
+    padding: 35px;
+    text-align: center;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+
+  .glass-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 4px 20px rgba(255, 255, 255, 0.05);
+  }
+
+  .glass-card h5,
+  .glass-card h6 {
+    font-size: 1rem;
+    margin-bottom: 10px;
+    color: #22201f;
+    font-weight: 600;
+  }
+
+  .glass-card .value {
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: #fff;
+  }
+
+  .add-btn {
+    background: linear-gradient(135deg, #4c2e1dff, #a26c4f);
+    border: none;
+    color: white;
+    padding: 10px 18px;
+    border-radius: 10px;
+    font-weight: 600;
+    transition: background 0.3s;
+  }
+
+  .add-btn:hover {
+    background: linear-gradient(135deg, #4c2e1dff, #a26c4f);
+  }
+
+  .btn-view {
+    background: linear-gradient(135deg, #4c2e1dff, #a26c4f);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 6px 25px;
+    transition: 0.3s;
+  }
+
+  .btn-view:hover {
+    background: linear-gradient(135deg, #4c2e1dff, #a26c4f);
+  }
+
+  .section-title {
+    font-weight: bold;
+    color: #fff;
+    margin-top: 40px;
+    margin-bottom: 15px;
+    border-bottom: 1px solid rgba(255,255,255,0.2);
+    padding-bottom: 5px;
+    margin-left: 15px;
+  }
+   /* Compact properties section */
+  .property-wrapper {
+    max-width: 70%;   /* reduces the overall width of container */
+    margin: 0 auto;
+  }
+   /* Existing styles remain unchanged above this */
+
+  .property-container {
+    background: rgba(255, 255, 255, 0.22);
+    border: 1px solid rgba(255, 255, 255, 0.19);
+    backdrop-filter: blur(15px);
+    border-radius: 16px;
+    padding: 18px 25px;
+    width: 55%; /* controls how wide the “Your Properties” container is */
+    max-width: 900px; /* prevent it from being too wide on large screens */
+    min-height: 150px; /* keeps it compact but visible */
+  }
+
+  .property-container p,
+  .property-container a {
+    font-size: 0.95rem;
+  }
+
+  .property-container a:hover {
+    color: #ffd580;
+  }
+  
+</style>
+
+<div class="container dashboard-container">
+  <h2 class="fw-bold mb-4 text-center">👋 Welcome back, {{ current_user.name }}!</h2>
+
+  <!-- Top stats -->
+  <div class="row mb-4 justify-content-center">
+    <div class="col-md-5 mb-3">
+      <div class="glass-card">
+        <h5>Total Properties</h5>
+        <div class="value">{{ properties|length }}</div>
+      </div>
+    </div>
+    <div class="col-md-5 mb-3">
+      <div class="glass-card">
+        <h5>Quick Actions</h5>
+        <a href="{{ url_for('owner_add_property') }}" class="btn btn-primary w-100">Add Property</a>
+      </div>
+    </div>
+    
+  </div>
+
+  <!-- Your Properties -->
+   <h4 class="section-title text-center">Your Properties</h4>
+
+  <div class="d-flex justify-content-center">
+    <div class="property-container">
+      {% if properties %}
+        <div class="row justify-content-center">
+          {% for p in properties %}
+            <div class="col-md-5 mb-3">
+              <div class="stat-card glass-card p-4">
+                <h6>{{ p.name }}</h6>
+                <p class="text-light small mb-1">{{ p.address }}</p>
+                <p class="small mb-2"><strong>{{ p.num_rooms }}</strong> rooms available</p>
+
+                <!-- Existing View Details button -->
+                <a href="{{ url_for('owner_property_details', property_id=p.id) }}" class="btn btn-view w-100 mb-2">View Details</a>
+
+
+                <!-- ✅ New Add Room button -->
+                <a href="{{ url_for('owner_add_room', property_id=p.id) }}" 
+                   class="btn btn-primary w-100 mt-2">Add Room</a>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="text-center text-light">
+          No properties listed yet.
+          <a href="{{ url_for('owner_add_property') }}" class="text-warning">Add one now.</a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+   
+  
+
+</div>
+{% endblock %}

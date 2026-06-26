@@ -1,0 +1,145 @@
+{% extends "base.html" %} 
+{% block title %}Admin Bookings - PGMate{% endblock %}
+{% block body_class %}admin-bg{% endblock %}
+{% block content %}
+<style>
+    body {
+    background: url("{{ url_for('static', filename='IMG_5215.jpg') }}") no-repeat center center fixed;
+    background-size: cover;
+    color: #fff;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(35, 25, 20, 0.55);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    z-index: -1;
+  }
+    /* force enable scrolling */
+    html, body {
+        overflow-y: auto !important;
+        height: auto !important;
+}
+
+    .glass-card {
+        background: rgba(255, 255, 255, 0.08);
+        backdrop-filter: blur(15px);
+        -webkit-backdrop-filter: blur(15px);
+        border-radius: 20px;
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.25);
+        padding: 25px;
+        margin-bottom: 50px;
+        color: #fff;
+    }
+
+    .table {
+        background: transparent !important;
+        color: #fff;
+    }
+
+   .table th {
+        background: rgba(255, 255, 255, 0.25); /* slightly stronger white for header */
+        color: #222;
+        font-weight: 600;
+        border: none;
+        backdrop-filter: blur(8px);
+    }
+
+    .table td {
+        background: rgba(255, 255, 255, 0.15); /* translucent row background */
+        color: #222;
+        border: none;
+    }
+
+    .table-hover tbody tr:hover {
+        background-color: rgba(255, 255, 255, 0.1) !important;
+    }
+
+    /* ✅ Make only headings pure white */
+    h2, .section-title {
+        color: #fff !important;
+    }
+
+    .main-title {
+        text-align: center;
+        font-weight: 700;
+        color: #fff !important;
+    }
+</style>
+
+<div class="container mt-5">
+    <h2 class="mb-5 main-title">Bookings Management</h2>
+
+    <!-- ✅ Pending Bookings -->
+    <div class="glass-card">
+        <h2 class="section-title text-center mb-4">Pending Bookings</h2>
+        <table class="table table-hover table-bordered text-center align-middle">
+            <thead>
+                <tr>
+                    <th>Booking ID</th>
+                    <th>Tenant Name</th>
+                    <th>Room No</th>
+                    <th>Property Name</th>
+                    <th>Owner Name</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for booking in pending_bookings %}
+                <tr>
+                    <td>{{ booking.id }}</td>
+                    <td>{{ booking.tenant.name }}</td>
+                    <td>{{ booking.room.room_no }}</td>
+                    <td>{{ booking.room.property.name }}</td>
+                    <td>{{ booking.room.owner.name }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5">No pending bookings found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- ✅ Registered (Confirmed) Bookings -->
+    <div class="glass-card">
+        <h2 class="section-title text-center mb-4">Registered (Confirmed) Bookings</h2>
+        <table class="table table-hover table-bordered text-center align-middle">
+            <thead>
+                <tr>
+                    <th>Booking ID</th>
+                    <th>Tenant Name</th>
+                    <th>Room No</th>
+                    <th>Property Name</th>
+                    <th>Owner Name</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for booking in registered_bookings %}
+                <tr>
+                    <td>{{ booking.id }}</td>
+                    <td>{{ booking.tenant.name }}</td>
+                    <td>{{ booking.room.room_no }}</td>
+                    <td>{{ booking.room.property.name }}</td>
+                    <td>{{ booking.room.owner.name }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5">No registered bookings found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}

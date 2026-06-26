@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %}Manage Owners - PGMate{% endblock %}
+{% block body_class %}admin-bg{% endblock %}
+
+{% block content %}
+<style>
+  body {
+    position: relative;
+    background: url("{{ url_for('static', filename='IMG_5215.jpg') }}") no-repeat center center fixed;
+    background-size: cover;
+    color: #fff;
+    overflow-y: auto;
+    overflow-x: hidden;   
+    min-height: 100vh;
+  }
+
+  /* Warm translucent blur overlay */
+  body::before {
+    content: "";
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+     rgba(35, 25, 20, 0.55);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    z-index: -1;
+  }
+
+  .glass-card {
+    background: rgba(255, 255, 255, 0.18);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(15px);
+    border-radius: 16px;
+    padding: 25px;
+    box-shadow: 0 4px 25px rgba(255, 255, 255, 0.1);
+  }
+
+  .table th {
+        background: rgba(255, 255, 255, 0.25); /* slightly stronger white for header */
+        color: #222;
+        font-weight: 600;
+        border: none;
+        backdrop-filter: blur(8px);
+    }
+
+    .table td {
+        background: rgba(255, 255, 255, 0.15); /* translucent row background */
+        color: #222;
+        border: none;
+    }
+
+  .btn-outline-light {
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    color: #fff;
+    transition: all 0.3s ease;
+  }
+
+  .btn-outline-light:hover {
+    background: rgba(255, 255, 255, 0.2);
+  }
+
+  a {
+    text-decoration: none;
+  }
+</style>
+
+<div class="container mt-5">
+  <!-- Header Row: Title on Left, Back Button on Right -->
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="text-white mb-0">Manage Owners</h2>
+    <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline-light">
+      <i class="bi bi-arrow-left-circle me-1"></i> Back
+    </a>
+  </div>
+
+  {% if owners %}
+  <div class="glass-card">
+    <table class="table table-hover table-bordered text-center align-middle">
+      <thead>
+        <tr>
+          <th>Owner Name</th>
+          <th>Email</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for owner in owners %}
+          {% if owner.verification_status == "Approved" %}
+          <tr>
+            <td>{{ owner.name }}</td>
+            <td>{{ owner.email }}</td>
+            <td>
+              <!-- Remove button -->
+              <form action="{{ url_for('delete_owner', owner_id=owner.id) }}" method="POST" style="display:inline;"
+                    onsubmit="return confirm('Are you sure you want to delete {{ owner.name }}?');">
+                <button type="submit" class="btn btn-sm btn-danger">Remove</button>
+              </form>
+            </td>
+          </tr>
+          {% endif %}
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <div class="alert alert-info">No registered owners available.</div>
+  {% endif %}
+</div>
+{% endblock %}
+
+
+

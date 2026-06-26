@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}Pending Owners - PGMate{% endblock %}
+{% block body_class %}admin-bg{% endblock %}
+{% block content %}
+<style>
+  body {
+    position: relative;
+    background: url("{{ url_for('static', filename='IMG_5215.jpg') }}") no-repeat center center fixed;
+    background-size: cover;
+    color: #fff;
+    overflow-y: auto;
+    overflow-x: hidden;   
+    min-height: 100vh;
+  }
+
+  /* Warm translucent blur overlay */
+  body::before {
+    content: "";
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: linear-gradient(
+      rgba(180, 130, 90, 0.5),
+      rgba(100, 70, 45, 0.5)
+    );
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    z-index: -1;
+  }
+
+  .glass-card {
+    background: rgba(255, 255, 255, 0.18);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(15px);
+    border-radius: 16px;
+    padding: 25px;
+    box-shadow: 0 4px 25px rgba(255, 255, 255, 0.1);
+  }
+
+  .table th {
+        background: rgba(255, 255, 255, 0.25); /* slightly stronger white for header */
+        color: #222;
+        font-weight: 600;
+        border: none;
+        backdrop-filter: blur(8px);
+    }
+
+    .table td {
+        background: rgba(255, 255, 255, 0.15); /* translucent row background */
+        color: #222;
+        border: none;
+    }
+
+  .btn-outline-light {
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    color: #fff;
+    transition: all 0.3s ease;
+  }
+
+  .btn-outline-light:hover {
+    background: rgba(255, 255, 255, 0.2);
+  }
+
+  a {
+    text-decoration: none;
+  }
+</style>
+
+<div class="container mt-5">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="text-white">Pending Owner Verifications</h2>
+    <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline-light">
+      ← Back
+    </a>
+  </div>
+
+  {% if owners %}
+  <div class="glass-card">
+    <table class="table table-hover table-bordered text-center align-middle">
+      <thead>
+        <tr>
+          <th>Owner Name</th>
+          <th>Email</th>
+          <th>Verification Status</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for owner in owners %}
+        <tr>
+          <td>{{ owner.name }}</td>
+          <td>{{ owner.email }}</td>
+          <td>{{ owner.verification_status }}</td>
+          <td>
+            <a href="{{ url_for('owner_detail', owner_id=owner.id) }}" class="btn btn-sm btn-warning"> Verify </a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <div class="alert alert-info">No pending owners at the moment.</div>
+  {% endif %}
+</div>
+{% endblock %}

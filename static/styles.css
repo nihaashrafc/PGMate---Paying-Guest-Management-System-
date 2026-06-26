@@ -1,0 +1,211 @@
+.hero-section {
+  background: transparent !important;  /* Remove the green */
+}
+.hero-section h1 {
+  font-size: 3.5rem;   /* adjust size */
+  font-weight: 700;
+  text-shadow: 3px 3px 10px rgba(0,0,0,0.9);
+}
+
+.hero-section p {
+  font-size: 1.5rem;   /* bigger paragraph */
+  text-shadow: 2px 2px 6px rgba(0,0,0,0.7);
+}  
+ /* Brown background after image */
+  .search-section {
+    min-height: 100vh;
+    background-color: #5C4033; /* dark brown */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+ 
+
+/* Login card styling */
+.login-card {
+  width: 100%;
+  max-width: 400px;
+  background: rgba(28, 36, 35, 0.75); /* semi-transparent */
+  color: white;
+  border-radius: 15px;
+}
+
+.login-card h3 {
+  font-weight: bold;
+  color: #fff;
+}
+
+.login-card .form-control {
+  border-radius: 8px;
+  background: #f9f9f9;
+}
+
+.login-card .btn-success {
+  border-radius: 8px;
+  font-weight: bold;
+}
+.dropdown-menu {
+  background-color: #fff;
+  border-radius: 10px;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+}
+
+.dropdown-item:hover {
+  background-color: #a9724b;
+  color: white;
+}
+
+.dropdown-toggle {
+  border: 1px solid white;
+  color: white;
+}
+
+.dropdown-toggle:hover {
+  background-color: white;
+  color: #5C2808;
+}
+
+
+/* 🌤️ Shared blurred warm background for all admin pages */
+body.admin-bg {
+  position: relative;
+  background: url("/static/IMG_5215.jpg") no-repeat center center fixed;
+  background-size: cover;
+  color: #fff;
+  min-height: 100vh;
+  overflow: hidden;
+}
+
+/* add blur + gradient overlay */
+body.admin-bg::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background:rgba(35, 25, 20, 0.55);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  z-index: -1;
+}
+
+/* 🪟 Glass containers for admin sections */
+.section {
+  background: rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 16px;
+  padding: 25px;
+  margin-bottom: 25px;
+  backdrop-filter: blur(15px);
+  -webkit-backdrop-filter: blur(15px);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.section:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 6px 25px rgba(0, 0, 0, 0.1);
+}
+
+.section h3 {
+  font-weight: 700;
+  color: #fff;
+  font-size: 1.4rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+  padding-bottom: 8px;
+  margin-bottom: 15px;
+}
+
+
+.dropdown-menu {
+  background-color: rgba(255, 255, 255, 0.95);
+  border-radius: 10px;
+  min-width: 180px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+}
+
+.dropdown-item:hover {
+  background-color: #a9724b;
+  color: #fff;
+}
+
+.btn-outline-light.dropdown-toggle {
+  border: 1px solid #fff;
+  color: #fff;
+}
+
+.btn-outline-light.dropdown-toggle:hover {
+  background-color: #fff;
+  color: #5C2808;
+}
+
+/* Lighten text in the dashboard except inside Available Rooms */
+.dashboard-container *:not(.available-rooms *):not(.available-rooms) {
+  color: #f0f0f0 !important;
+}
+
+/* Brighten headings except those inside Available Rooms */
+.dashboard-container h1:not(.available-rooms *),
+.dashboard-container h2:not(.available-rooms *),
+.dashboard-container h3:not(.available-rooms *),
+.dashboard-container h4:not(.available-rooms *),
+.dashboard-container h5:not(.available-rooms *),
+.dashboard-container h6:not(.available-rooms *) {
+  color: #ffffff !important;
+}
+
+/* Brighten links except inside Available Rooms */
+.dashboard-container a:not(.available-rooms *) {
+  color: #ffffff !important;
+}
+
+/* Optional: badges (skip Available Rooms) */
+.dashboard-container .badge:not(.available-rooms *):not(.available-rooms .badge) {
+  background-color: rgba(255, 255, 255, 0.25) !important;
+  color: #ffffff !important;
+}
+/* Make only the 'Available Rooms' heading pure white */
+.available-rooms .section-title {
+  color: #ffffff !important;
+}
+.btn-view {
+    display: inline-block; /* make <a> behave like a button */
+    background: linear-gradient(90deg, #6a5acd, #8360c3);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    width: 100%;
+    padding: 10px;
+    margin-top: 10px;
+    text-align: center; /* center the text */
+    text-decoration: none; /* remove underline from <a> */
+    transition: 0.3s;
+}
+
+.star-rating {
+  direction: rtl; /* ensures stars fill left to right */
+  display: inline-flex;
+  font-size: 1.8rem;
+}
+
+.star-rating input[type="radio"] {
+  display: none;
+}
+
+.star-rating label {
+  color: rgba(255, 255, 255, 0.4);
+  cursor: pointer;
+  transition: color 0.2s;
+}
+
+/* highlight when checked or hovered */
+.star-rating input[type="radio"]:checked ~ label {
+  color: gold;
+}
+
+.star-rating label:hover,
+.star-rating label:hover ~ label {
+  color: gold;
+}
+

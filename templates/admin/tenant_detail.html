@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Tenant Verification - PGMate{% endblock %}
+{% block body_class %}admin-bg{% endblock %}
+{% block content %}
+<style>
+  .btn-save {
+  background: linear-gradient(135deg, #7a4b2e, #a26c4f);
+  color: #fff !important;
+  border: none;
+  border-radius: 8px;
+  padding: 8px 18px;
+  font-weight: 600;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.btn-save:hover {
+  opacity: 0.9;
+  transform: scale(1.03);
+}
+
+</style>
+<div class="container mt-5 text-white">
+  <h2>Tenant Verification</h2>
+  <p><strong>Tenant Name:</strong> {{ tenant.name }}</p>
+  <p><strong>Email:</strong> {{ tenant.email }}</p>
+
+  <form method="POST">
+    <div class="mb-3">
+      <label for="status" class="form-label">Verification Status</label>
+      <select class="form-select" name="status" id="status">
+        <option value="Pending" {% if tenant.verification_status == "Pending" %}selected{% endif %}>Pending</option>
+        <option value="Approved" {% if tenant.verification_status == "Approved" %}selected{% endif %}>Approved</option>
+        <option value="Rejected" {% if tenant.verification_status == "Rejected" %}selected{% endif %}>Rejected</option>
+      </select>
+    </div>
+    <button type="submit" class="btn-save">Save</button>
+    <a href="{{ url_for('admin_pending_tenants') }}" class="btn btn-secondary">Back</a>
+  </form>
+</div>
+{% endblock %}
+

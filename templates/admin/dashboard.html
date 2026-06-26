@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard - PGMate{% endblock %}
+{% block body_class %}admin-bg{% endblock %}
+{% block content %}
+<style>
+  body.admin-bg {
+    position: relative;
+    background: url("{{ url_for('static', filename='IMG_5215.jpg') }}") no-repeat center center fixed;
+    background-size: cover;
+    color: #fff;
+    min-height: 100vh;
+    overflow: hidden;
+  }
+
+  body.admin-bg::before {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background:  rgba(35, 25, 20, 0.55);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    z-index: -1;
+  }
+
+  .section {
+    background: rgba(255, 255, 255, 0.18);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 16px;
+    padding: 25px;
+    margin-bottom: 25px;
+    backdrop-filter: blur(15px);
+    -webkit-backdrop-filter: blur(15px);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+
+  .section:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 25px rgba(0, 0, 0, 0.1);
+  }
+
+  .section h3 {
+    font-weight: 700;
+    color: #fff;
+    font-size: 1.4rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+    padding-bottom: 8px;
+    margin-bottom: 15px;
+  }
+  .section table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+    .section table td {
+        padding: 12px;
+        font-size: 16px;
+    }
+    .section table td:first-child {
+        text-align: left;
+    }
+    .section table td:last-child {
+        text-align: right; /* pushes Add/Edit to the right side */
+    }
+    .action-links a {
+        color: #7a4b2e;
+        font-weight: bold;
+        margin-left: 10px;
+        text-decoration: none;
+    }
+    .action-links a:hover {
+        text-decoration: underline;
+    }
+
+</style>
+
+
+<div class="dashboard-container admin-bg">
+    <div class="dashboard-header">
+        <h2 style="color: #eeeeeeff;">Admin Panel 
+        </h2>
+    </div>
+
+    <!-- Accounts Section -->
+    <div class="section">
+        <h3>Accounts</h3>
+        <table>
+            <tr>
+                <td>Owner Profiles</td>
+                <td class="action-links">
+                    <a href="{{ url_for('pending_owners') }}">+ Verify</a> | <a href="{{ url_for('manage_owners') }}">Edit</a>
+                </td>
+            </tr>
+            <tr>
+                <td>Tenants</td>
+                <td class="action-links">
+                    <a href="{{ url_for('admin_pending_tenants') }}">+ Verify</a> | <a href="{{ url_for('manage_tenants') }}">Edit</a>
+                </td>
+            </tr>
+
+
+        </table>
+    </div>
+
+    
+
+    <!-- Booking Section -->
+    <div class="section">
+        <h3>bookings</h3>
+        <table>
+            
+            <tr>
+                <td>bookings</td>
+                <td class="action-links">
+                <a href="{{ url_for('admin_bookings') }}">View </a> | <a href="{{ url_for('admin_bookings_edit') }}">Edit </a>  
+                </td>
+            </tr>
+        </table>
+    </div>
+
+
+
+
+<!-- Properties Section -->
+    <div class="section">
+        <h3>Properties </h3>
+        <table>
+            <tr>
+                <td>Properties/Rooms</td>
+                <td class="action-links">
+                    <a href="{{ url_for('admin_properties') }}"> Edit</a>  
+                </td>
+            </tr>
+            
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+

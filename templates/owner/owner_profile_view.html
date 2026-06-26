@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}Owner Profile{% endblock %}
+
+{% block content %}
+<style>
+  body {
+    position: relative;
+    background: url("{{ url_for('static', filename='IMG_5215.jpg') }}") no-repeat center center fixed;
+    background-size: cover;
+    color: #fff;
+    overflow-x: hidden;
+    min-height: 100vh;
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background: rgba(35, 25, 20, 0.55);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    z-index: -1;
+  }
+
+  .profile-view-container {
+    max-width: 700px;
+    margin: 100px auto;
+    background: rgba(255, 255, 255, 0.15);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 15px;
+    padding: 30px;
+    color: #fff;
+  }
+
+  h3 {
+    border-bottom: 1px solid rgba(255,255,255,0.2);
+    padding-bottom: 10px;
+    margin-bottom: 20px;
+    color: #fff;
+    font-weight: 700;
+  }
+
+  .profile-item {
+    margin-bottom: 15px;
+  }
+
+  .profile-label {
+    font-weight: 600;
+  }
+
+  .btn-edit {
+    background:linear-gradient(135deg, #4c2e1dff, #a26c4f);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 20px;
+    text-decoration: none;
+  }
+
+  .btn-edit:hover {
+    background: linear-gradient(135deg, #4c2e1dff, #a26c4f);
+    color: white;
+   
+  }
+</style>
+
+<div class="container profile-view-container">
+  <h3><i class="bi bi-person-circle me-2"></i>Owner Profile</h3>
+
+  <div class="profile-item">
+    <span class="profile-label">Name:</span> {{ owner.name }}
+  </div>
+
+  <div class="profile-item">
+    <span class="profile-label">Email:</span> {{ owner.email }}
+  </div>
+
+  <div class="profile-item">
+    <span class="profile-label">Date of Birth:</span> {{ owner.dob.strftime('%Y-%m-%d') if owner.dob else 'Not set' }}
+  </div>
+
+  <div class="profile-item">
+    <span class="profile-label">Age:</span> {{ owner.age if owner.age else 'Not set' }}
+  </div>
+
+  <div class="profile-item">
+    <span class="profile-label">Address:</span> {{ owner.address if owner.address else 'Not set' }}
+  </div>  
+
+  <div class="profile-item">
+    <span class="profile-label">Role:</span> {{ owner.role }}
+  </div>
+
+  <div class="profile-item">
+    <span class="profile-label">Verification Status:</span> {{ owner.verification_status }}
+  </div>
+
+  <div class="text-end mt-3">
+    <a href="{{ url_for('owner_edit_profile') }}" class=" btn-edit "><i class="bi bi-pencil-square"></i>Edit Profile</a>
+  </div>
+
+</div>
+{% endblock %}

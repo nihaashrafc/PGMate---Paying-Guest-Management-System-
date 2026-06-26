@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+{% block title %}Edit Property - Owner Dashboard{% endblock %}
+{% block content %}
+<style>
+  body {
+    position: relative;
+    background: url("{{ url_for('static', filename='IMG_5215.jpg') }}") no-repeat center center fixed;
+    background-size: cover;
+    color: #fff;
+    overflow-y: auto;
+    overflow-x: hidden;
+    min-height: 100vh;
+  }
+  body::before {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background:  rgba(35, 25, 20, 0.55);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    z-index: -1;
+  }
+  .glass-form {
+    background: rgba(255, 255, 255, 0.18);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    backdrop-filter: blur(18px);
+    border-radius: 20px;
+    padding: 40px;
+    max-width: 700px;
+    margin: 90px auto;
+    color: #fff;
+    box-shadow: 0 4px 25px rgba(0, 0, 0, 0.3);
+  }
+  .glass-form h4 {
+    text-align: center;
+    margin-bottom: 25px;
+    color: #fff;
+    font-weight: bold;
+  }
+  .glass-form .form-control {
+    background: rgba(255, 255, 255, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    color: #fff;
+    border-radius: 10px;
+  }
+  .glass-form .form-control:focus {
+    background: rgba(255, 255, 255, 0.25);
+    box-shadow: none;
+    border-color: #d69c6e;
+  }
+  .glass-form label {
+    font-weight: 500;
+    color: #fff;
+  }
+  .glass-form .btn-primary {
+    background: linear-gradient(135deg, #4c2e1dff, #a26c4f);
+    color: white;
+    border: none;
+    font-weight: 600;
+    border-radius: 10px;
+    transition: 0.3s;
+  }
+  .glass-form .btn-primary:hover {
+    background: linear-gradient(135deg, #4c2e1dff, #a26c4f);
+  }
+  .glass-form .btn-secondary {
+    background: rgba(255, 255, 255, 0.25);
+    border: none;
+    font-weight: 600;
+    border-radius: 10px;
+    color: white;
+  }
+  .glass-form .btn-secondary:hover {
+    background: rgba(255, 255, 255, 0.4);
+  }
+  .form-check-label {
+    color: #fff;
+  }
+</style>
+
+<div class="glass-form">
+  <h4><i class="bi bi-pencil-square me-2"></i> Edit Property</h4>
+
+  <form method="POST" action="{{ url_for('owner_edit_property', property_id=property.id) }}">
+    <!-- Name -->
+    <div class="mb-3">
+      <label class="form-label">Name*</label>
+      <input type="text" name="name" class="form-control" required value="{{ property.name }}">
+    </div>
+
+    <!-- Property Type -->
+    <div class="mb-3">
+      <label class="form-label">Property Type*</label>
+      <input type="text" name="property_type" class="form-control" required value="{{ property.property_type }}">
+    </div>
+
+    <!-- Description -->
+    <div class="mb-3">
+      <label class="form-label">Description*</label>
+      <textarea name="description" class="form-control" rows="3" required>{{ property.description }}</textarea>
+    </div>
+
+    <!-- Address -->
+    <div class="mb-3">
+      <label class="form-label">Address*</label>
+      <textarea name="address" class="form-control" rows="2" required>{{ property.address }}</textarea>
+    </div>
+
+    <!-- City, State, Pincode -->
+    <div class="row">
+      <div class="col-md-4 mb-3">
+        <label class="form-label">City*</label>
+        <input type="text" name="city" class="form-control" required value="{{ property.city }}">
+      </div>
+      <div class="col-md-4 mb-3">
+        <label class="form-label">State*</label>
+        <input type="text" name="state" class="form-control" required value="{{ property.state }}">
+      </div>
+      <div class="col-md-4 mb-3">
+        <label class="form-label">Pincode*</label>
+        <input type="text" name="pincode" class="form-control" required value="{{ property.pincode }}">
+      </div>
+    </div>
+
+    <!-- Latitude & Longitude -->
+    <div class="row">
+      <div class="col-md-6 mb-3">
+        <label class="form-label">Latitude*</label>
+        <input type="text" name="lat" class="form-control" required value="{{ property.lat }}">
+      </div>
+      <div class="col-md-6 mb-3">
+        <label class="form-label">Longitude*</label>
+        <input type="text" name="lng" class="form-control" required value="{{ property.lng }}">
+      </div>
+    </div>
+
+    <!-- Facilities -->
+    <div class="mb-4">
+      <label class="form-label fw-bold">Facilities</label>
+      <div class="d-flex flex-wrap gap-3">
+        {% for amenity in ['Wifi', 'Meals', 'AC', 'Laundry', 'Parking', 'Security'] %}
+        <div class="form-check">
+          <input class="form-check-input" 
+                 type="checkbox" 
+                 name="{{ amenity|lower }}" 
+                 id="{{ amenity|lower }}"
+                 {% if property.amenities and amenity.lower() in property.amenities.lower() %}checked{% endif %}>
+          <label class="form-check-label" for="{{ amenity|lower }}">{{ amenity }}</label>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Buttons -->
+    <div class="d-flex justify-content-end mt-4">
+      <a href="{{ url_for('owner_property_details', property_id=property.id) }}" class="btn btn-secondary me-3 px-4">Cancel</a>
+
+      <button type="submit" class="btn btn-primary px-4">Update Property</button>
+    </div>
+  </form>
+</div>
+
+
+{% endblock %}
